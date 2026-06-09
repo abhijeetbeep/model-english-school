@@ -428,9 +428,26 @@
     let currentIndex = 0;
 
     function openLightbox(index) {
-      // Refresh images list each time
-      images = $$('.gallery-item img, .gallery-item[data-src]');
-      currentIndex = index;
+      // Refresh images list each time, filtering out duplicates (due to marquee duplication)
+      const allImgs = $$('.gallery-item img, .gallery-item[data-src]');
+      const seen = new Set();
+      images = [];
+      allImgs.forEach(img => {
+        const src = img.src || img.dataset.src;
+        if (!seen.has(src)) {
+          seen.add(src);
+          images.push(img);
+        }
+      });
+      
+      const clickedImg = allImgs[index];
+      if (clickedImg) {
+        const uniqueIdx = images.findIndex(img => (img.src || img.dataset.src) === (clickedImg.src || clickedImg.dataset.src));
+        currentIndex = uniqueIdx >= 0 ? uniqueIdx : 0;
+      } else {
+        currentIndex = 0;
+      }
+      
       updateLightbox();
       overlay.classList.add('active');
       document.body.style.overflow = 'hidden';
@@ -759,7 +776,6 @@
     renderGallery();
     renderAdmissions();
     renderFaculty();
-    renderEvents();
     renderTestimonials();
     renderFAQ();
     renderContactInfo();
@@ -1054,20 +1070,181 @@
     }
   }
 
+  /* ----------------------------------------------------------
+     17. MARQUEE SLIDER CLASS (REDESIGNED GALLERY)
+  ---------------------------------------------------------- */
+  class MarqueeSlider {
+    constructor(element, direction = 'left', speed = 0.8) {
+      this.el = element;
+      this.track = $('.gallery-track', element);
+      if (!this.track) return;
+      this.direction = direction;
+      this.speed = speed;
+      this.isDown = false;
+      this.startX = 0;
+      this.currentTranslate = 0;
+      this.prevTranslate = 0;
+      this.animationId = null;
+      this.isPaused = false;
+      this.halfWidth = 0;
+
+      this.init();
+    }
+
+    init() {
+      this.measure();
+      
+      if (this.direction === 'right') {
+        this.currentTranslate = -this.halfWidth;
+      } else {
+        this.currentTranslate = 0;
+      }
+      this.prevTranslate = this.currentTranslate;
+      this.track.style.transform = `translateX(${this.currentTranslate}px)`;
+
+      this.start();
+      this.bindEvents();
+    }
+
+    measure() {
+      const items = $$('.gallery-item', this.track);
+      if (items.length === 0) return;
+      const halfCount = Math.floor(items.length / 2);
+      let width = 0;
+      const gap = 20;
+      for (let i = 0; i < halfCount; i++) {
+        width += items[i].offsetWidth + gap;
+      }
+      this.halfWidth = width;
+    }
+
+    start() {
+      const animate = () => {
+        if (!this.isDown && !this.isPaused) {
+          if (this.direction === 'left') {
+            this.currentTranslate -= this.speed;
+            if (this.currentTranslate <= -this.halfWidth) {
+              this.currentTranslate += this.halfWidth;
+            }
+          } else {
+            this.currentTranslate += this.speed;
+            if (this.currentTranslate >= 0) {
+              this.currentTranslate -= this.halfWidth;
+            }
+          }
+          this.track.style.transform = `translateX(${this.currentTranslate}px)`;
+        }
+        this.animationId = requestAnimationFrame(animate);
+      };
+      this.animationId = requestAnimationFrame(animate);
+    }
+
+    bindEvents() {
+      this.el.addEventListener('mouseenter', () => { this.isPaused = true; });
+      this.el.addEventListener('mouseleave', () => { 
+        this.isPaused = false; 
+        if (this.isDown) this.isDown = false;
+      });
+
+      const handleDown = (x) => {
+        this.isDown = true;
+        this.startX = x;
+        this.prevTranslate = this.currentTranslate;
+      };
+
+      const handleMove = (x) => {
+        if (!this.isDown) return;
+        const walk = x - this.startX;
+        this.currentTranslate = this.prevTranslate + walk;
+
+        if (this.currentTranslate <= -this.halfWidth) {
+          this.currentTranslate += this.halfWidth;
+          this.startX = x;
+          this.prevTranslate = this.currentTranslate;
+        } else if (this.currentTranslate >= 0) {
+          this.currentTranslate -= this.halfWidth;
+          this.startX = x;
+          this.prevTranslate = this.currentTranslate;
+        }
+
+        this.track.style.transform = `translateX(${this.currentTranslate}px)`;
+      };
+
+      const handleUp = () => {
+        this.isDown = false;
+      };
+
+      this.track.addEventListener('mousedown', (e) => {
+        e.preventDefault();
+        handleDown(e.pageX);
+      });
+      window.addEventListener('mousemove', (e) => {
+        handleMove(e.pageX);
+      });
+      window.addEventListener('mouseup', () => {
+        handleUp();
+      });
+
+      this.track.addEventListener('touchstart', (e) => {
+        handleDown(e.touches[0].pageX);
+      }, { passive: true });
+      this.track.addEventListener('touchmove', (e) => {
+        handleMove(e.touches[0].pageX);
+      }, { passive: true });
+      this.track.addEventListener('touchend', () => {
+        handleUp();
+      }, { passive: true });
+
+      window.addEventListener('resize', debounce(() => {
+        this.measure();
+      }, 150));
+    }
+  }
+
   /* --- Gallery --- */
   function renderGallery() {
-    const container = $('#gallery-grid, .gallery-grid');
+    const campusTrack = $('#gallery-track-campus');
+    const eventsTrack = $('#gallery-track-events');
     const gallery = SITE_CONFIG.gallery;
-    if (!container || !gallery) return;
-    container.innerHTML = gallery.map(item => `
-      <div class="gallery-item reveal" data-category="${item.category || 'all'}" style="transition: all 0.4s ease;">
-        <img src="${item.image || item.src}" alt="${item.caption || item.title || ''}" loading="lazy"
-             data-full="${item.full || item.image || item.src}" data-caption="${item.caption || item.title || ''}">
-        <div class="gallery-overlay">
-          <span>${item.caption || item.title || ''}</span>
+    if (!gallery) return;
+
+    const campusImages = gallery.filter(item => item.category === 'campus');
+    const eventsImages = gallery.filter(item => item.category === 'events');
+
+    const renderTrackHTML = (images) => {
+      const doubleImages = [...images, ...images];
+      return doubleImages.map(item => `
+        <div class="gallery-item">
+          <img src="${item.src}" alt="${item.title || ''}" loading="lazy"
+               data-full="${item.src}" data-caption="${item.title || ''}">
+          <div class="gallery-overlay">
+            <h4>${item.title || ''}</h4>
+            <p>${item.category === 'campus' ? 'Campus Life' : 'Events & Activities'}</p>
+          </div>
+          <div class="zoom-icon"><i class="fas fa-search-plus"></i></div>
         </div>
-      </div>
-    `).join('');
+      `).join('');
+    };
+
+    if (campusTrack && campusImages.length > 0) {
+      campusTrack.innerHTML = renderTrackHTML(campusImages);
+      setTimeout(() => {
+        const sliderEl = campusTrack.closest('.gallery-slider');
+        if (sliderEl) {
+          new MarqueeSlider(sliderEl, 'right', 0.8);
+        }
+      }, 150);
+    }
+
+    if (eventsTrack && eventsImages.length > 0) {
+      eventsTrack.innerHTML = renderTrackHTML(eventsImages);
+      setTimeout(() => {
+        const sliderEl = eventsTrack.closest('.gallery-slider');
+        if (sliderEl) {
+          new MarqueeSlider(sliderEl, 'left', 0.8);
+        }
+      }, 150);
+    }
   }
 
   /* --- Admissions --- */
@@ -1173,29 +1350,7 @@
     // Handled by CSS marquee animation
   }
 
-  /* --- Events --- */
-  function renderEvents() {
-    const container = $('#events-grid, .events-grid');
-    const events = SITE_CONFIG.events;
-    if (!container || !events) return;
-    const typeColors = { announcement: 'var(--secondary)', upcoming: 'var(--primary)', past: 'var(--text-light)' };
-    container.innerHTML = events.map(e => {
-      const borderColor = typeColors[e.type] || 'var(--primary)';
-      return `
-        <div class="event-card reveal" style="border-left: 4px solid ${borderColor}">
-          <div class="event-icon" style="color: ${borderColor}"><i class="${e.icon || 'fas fa-calendar'}"></i></div>
-          <div class="event-info">
-            <div class="event-meta">
-              <span class="event-type-badge ${e.type || ''}">${e.type || 'event'}</span>
-              <span class="event-date-text"><i class="far fa-calendar-alt"></i> ${e.date || ''}</span>
-            </div>
-            <h4>${e.title || e.name}</h4>
-            <p>${e.description || ''}</p>
-          </div>
-        </div>
-      `;
-    }).join('');
-  }
+
 
   /* --- Testimonials --- */
   function renderTestimonials() {
@@ -1369,7 +1524,7 @@
     // Only on desktop
     if ('ontouchstart' in window || navigator.maxTouchPoints > 0) return;
 
-    const cards = $$('.why-us-card, .topper-card, .academic-card, .facility-card, .achievement-card, .value-card, .event-card, [data-tilt]');
+    const cards = $$('.why-us-card, .topper-card, .academic-card, .facility-card, .achievement-card, .value-card, [data-tilt]');
     if (!cards.length) return;
 
     cards.forEach(card => {
@@ -1944,8 +2099,7 @@
       { section: 'facilities', color: 'glow-green', size: 320, x: '70%', y: '60%' },
       { section: 'gallery', color: 'glow-teal', size: 300, x: '20%', y: '40%' },
       { section: 'faculty', color: 'glow-green', size: 280, x: '80%', y: '20%' },
-      { section: 'admissions', color: 'glow-navy', size: 260, x: '15%', y: '60%' },
-      { section: 'events', color: 'glow-teal', size: 240, x: '60%', y: '40%' }
+      { section: 'admissions', color: 'glow-navy', size: 260, x: '15%', y: '60%' }
     ];
     glowConfigs.forEach(cfg => {
       const sec = document.getElementById(cfg.section);

@@ -300,14 +300,20 @@ const SITE_CONFIG = {
 
   /* ── Gallery ───────────────────────────────────────────── */
   gallery: [
+    // Campus Life (Left side)
     { src: 'images/campus-aerial.png', category: 'campus',    title: 'Campus Overview' },
-    { src: 'images/classroom.png',     category: 'classroom', title: 'Smart Classroom' },
-    { src: 'images/science-lab.png',   category: 'events',    title: 'Science Lab Session' },
-    { src: 'images/sports.png',        category: 'sports',    title: 'Sports Day' },
-    { src: 'images/cultural.png',      category: 'cultural',  title: 'Annual Cultural Fest' },
+    { src: 'images/classroom.png',     category: 'campus',    title: 'Smart Classroom' },
+    { src: 'images/computer-lab.png',  category: 'campus',    title: 'Computer Laboratory' },
     { src: 'images/library.png',       category: 'campus',    title: 'School Library' },
-    { src: 'images/computer-lab.png',  category: 'classroom', title: 'Computer Lab' },
-    { src: 'images/hero-bg.png',       category: 'campus',    title: 'School Building' }
+    { src: 'images/hero-bg.png',       category: 'campus',    title: 'Main School Building' },
+    { src: 'images/security.png',      category: 'campus',    title: '24/7 Campus Security' },
+    { src: 'images/transport.png',     category: 'campus',    title: 'School Bus Fleet' },
+
+    // Events & Activities (Right side)
+    { src: 'images/activity.png',      category: 'events',    title: 'Co-curricular Activities' },
+    { src: 'images/cultural.png',      category: 'events',    title: 'Annual Cultural Fest' },
+    { src: 'images/science-lab.png',   category: 'events',    title: 'Science Lab Experiments' },
+    { src: 'images/sports.png',        category: 'events',    title: 'Annual Sports Day' }
   ],
 
   /* ── Admissions ────────────────────────────────────────── */
@@ -470,7 +476,6 @@ const SITE_CONFIG = {
     { label: 'Gallery',      href: '#gallery',      icon: 'fas fa-images' },
     { label: 'Admissions',   href: '#admissions',   icon: 'fas fa-file-alt' },
     { label: 'Faculty',      href: '#faculty',      icon: 'fas fa-users' },
-    { label: 'Events',       href: '#events',       icon: 'fas fa-calendar' },
     { label: 'Contact',      href: '#contact',      icon: 'fas fa-phone' }
   ]
 };
