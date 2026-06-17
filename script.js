@@ -819,18 +819,50 @@
 
     renderHeroStats();
     renderHeroAndAboutCMS();
-    renderAboutValues();
-    renderTimeline();
-    renderAcademics();
-    renderFacilities();
-    renderAchievements();
-    renderGallery();
-    renderAdmissions();
-    renderFaculty();
-    renderTestimonials();
-    renderFAQ();
-    renderContactInfo();
     renderSocialLinks();
+  }
+
+  function initSectionLazyLoading() {
+    const sectionConfigs = [
+      { id: 'board-toppers', action: () => { initToppers(); } },
+      { id: 'about', action: () => { renderAboutValues(); renderTimeline(); } },
+      { id: 'academics', action: () => { renderAcademics(); } },
+      { id: 'facilities', action: () => { renderFacilities(); } },
+      { id: 'achievements', action: () => { renderAchievements(); } },
+      { id: 'gallery', action: () => { renderGallery(); } },
+      { id: 'admissions', action: () => { renderAdmissions(); initAdmissionFormToggle(); } },
+      { id: 'faculty', action: () => { renderFaculty(); } },
+      { id: 'faq', action: () => { renderFAQ(); } },
+      { id: 'contact', action: () => { renderContactInfo(); } }
+    ];
+
+    if ('IntersectionObserver' in window) {
+      const observer = new IntersectionObserver((entries, obs) => {
+        entries.forEach(entry => {
+          if (entry.isIntersecting) {
+            const config = sectionConfigs.find(c => c.id === entry.target.id);
+            if (config) {
+              console.log(`[LazySection] Loading section: ${config.id}`);
+              config.action();
+              initLazyLoad();
+              initScrollReveal();
+              initCounters();
+              initTiltEffect();
+            }
+            obs.unobserve(entry.target);
+          }
+        });
+      }, { rootMargin: '300px 0px', threshold: 0 });
+
+      sectionConfigs.forEach(config => {
+        const el = document.getElementById(config.id);
+        if (el) observer.observe(el);
+      });
+    } else {
+      // Fallback
+      sectionConfigs.forEach(c => c.action());
+      initLazyLoad();
+    }
   }
 
   /* --- Hero Stats --- */
@@ -1213,7 +1245,9 @@
         <div class="facility-card" data-index="${index}">
           ${f.image ? `
             <div class="facility-image-wrapper">
-              <img src="${f.image}" alt="${f.title || f.name}" loading="lazy" draggable="false">
+              <img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1 1'%3E%3C/svg%3E" 
+                   data-src="${f.image}" alt="${f.title || f.name}" class="lazy-image skeleton-bg" 
+                   draggable="false" width="1024" height="1024">
             </div>
           ` : ''}
           <div class="facility-card-content">
@@ -1420,8 +1454,9 @@
       const doubleImages = [...images, ...images];
       return doubleImages.map(item => `
         <div class="gallery-item">
-          <img src="${item.src}" alt="${item.title || ''}" loading="lazy"
-               data-full="${item.src}" data-caption="${item.title || ''}">
+          <img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1 1'%3E%3C/svg%3E" 
+               data-src="${item.src}" alt="${item.title || ''}" class="lazy-image skeleton-bg"
+               data-full="${item.src}" data-caption="${item.title || ''}" width="1024" height="1024">
           <div class="gallery-overlay">
             <h4>${item.title || ''}</h4>
             <p>${item.category === 'campus' ? 'Campus Life' : 'Events & Activities'}</p>
@@ -1506,12 +1541,17 @@
         </div>
       ` : '';
 
+      const isDataUrl = avatarSrc.startsWith('data:');
+      const srcAttr = isDataUrl ? avatarSrc : "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1 1'%3E%3C/svg%3E";
+      const dataSrcAttr = isDataUrl ? '' : `data-src="${avatarSrc}"`;
+      const lazyClass = isDataUrl ? '' : 'lazy-image skeleton-bg';
+
       return `
         <div class="faculty-card" data-index="${index}">
           <div class="faculty-avatar">
-            <img src="${avatarSrc}" alt="${f.name}" loading="lazy"
-                 ${!hasImage ? 'class="avatar-placeholder"' : ''}
-                 onerror="this.src='${initialsAvatar(f.name)}'" draggable="false">
+            <img src="${srcAttr}" ${dataSrcAttr} alt="${f.name}"
+                 class="${lazyClass} ${!hasImage ? 'avatar-placeholder' : ''}"
+                 onerror="this.src='${initialsAvatar(f.name)}'" draggable="false" width="200" height="200">
           </div>
           <div class="faculty-info">
             <h4>${f.name}</h4>
@@ -1562,21 +1602,26 @@
     const track = $('#testimonials-track, .testimonials-track');
     const testimonials = SITE_CONFIG.testimonials;
     if (!track || !testimonials) return;
-    track.innerHTML = testimonials.map(t => `
-      <div class="testimonial-card">
-        <div class="testimonial-content">
-          <i class="fas fa-quote-left"></i>
-          <p>${t.quote || t.text || t.message}</p>
-        </div>
-        <div class="testimonial-author">
-          ${t.image ? `<img src="${t.image}" alt="${t.name}" loading="lazy">` : `<img src="${initialsAvatar(t.name, 80)}" alt="${t.name}">`}
-          <div>
-            <h5>${t.name}</h5>
-            <span>${t.role || t.designation || t.relation || ''}</span>
+    track.innerHTML = testimonials.map(t => {
+      const imgHtml = t.image 
+        ? `<img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1 1'%3E%3C/svg%3E" data-src="${t.image}" alt="${t.name}" class="lazy-image skeleton-bg" width="80" height="80">` 
+        : `<img src="${initialsAvatar(t.name, 80)}" alt="${t.name}" width="80" height="80">`;
+      return `
+        <div class="testimonial-card">
+          <div class="testimonial-content">
+            <i class="fas fa-quote-left"></i>
+            <p>${t.quote || t.text || t.message}</p>
+          </div>
+          <div class="testimonial-author">
+            ${imgHtml}
+            <div>
+              <h5>${t.name}</h5>
+              <span>${t.role || t.designation || t.relation || ''}</span>
+            </div>
           </div>
         </div>
-      </div>
-    `).join('');
+      `;
+    }).join('');
   }
 
   /* --- FAQ --- */
@@ -1723,25 +1768,53 @@
      19. IMAGE LAZY LOADING
   ---------------------------------------------------------- */
   function initLazyLoad() {
-    const images = $$('img[loading="lazy"], img[data-src]');
+    const images = $$('img.lazy-image:not([data-lazy-observed])');
     if (!images.length) return;
 
+    images.forEach(img => img.setAttribute('data-lazy-observed', 'true'));
+
     if ('IntersectionObserver' in window) {
-      const observer = new IntersectionObserver((entries) => {
+      const observer = new IntersectionObserver((entries, obs) => {
         entries.forEach(e => {
           if (e.isIntersecting) {
             const img = e.target;
             if (img.dataset.src) {
-              img.src = img.dataset.src;
-              img.removeAttribute('data-src');
+              img.classList.add('skeleton-bg');
+              const tempImg = new Image();
+              tempImg.src = img.dataset.src;
+              tempImg.onload = () => {
+                if (img.dataset.src) {
+                  img.src = img.dataset.src;
+                  img.removeAttribute('data-src');
+                }
+                img.classList.remove('skeleton-bg');
+                img.classList.add('loaded');
+              };
+              tempImg.onerror = () => {
+                if (img.dataset.src) {
+                  img.src = img.dataset.src;
+                  img.removeAttribute('data-src');
+                }
+                img.classList.remove('skeleton-bg');
+                img.classList.add('loaded');
+              };
+            } else {
+              img.classList.add('loaded');
             }
-            img.classList.add('loaded');
-            observer.unobserve(img);
+            obs.unobserve(img);
           }
         });
-      }, { rootMargin: '100px' });
+      }, { rootMargin: '200px 0px' });
 
       images.forEach(img => observer.observe(img));
+    } else {
+      images.forEach(img => {
+        if (img.dataset.src) {
+          img.src = img.dataset.src;
+          img.removeAttribute('data-src');
+        }
+        img.classList.add('loaded');
+      });
     }
   }
 
@@ -1883,10 +1956,15 @@
             
           const noteText = type === 'class-10' ? s.note : s.achievement;
 
+          const isDataUrl = imgUrl.startsWith('data:');
+          const srcAttr = isDataUrl ? imgUrl : "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1 1'%3E%3C/svg%3E";
+          const dataSrcAttr = isDataUrl ? '' : `data-src="${imgUrl}"`;
+          const lazyClass = isDataUrl ? '' : 'lazy-image skeleton-bg';
+
           return `
             <div class="topper-card reveal visible">
               <div class="topper-img-wrapper">
-                <img src="${imgUrl}" alt="${s.name}" class="topper-img" loading="lazy">
+                <img src="${srcAttr}" ${dataSrcAttr} alt="${s.name}" class="topper-img ${lazyClass}" width="120" height="120">
               </div>
               ${streamHtml}
               <h3 class="topper-name">${s.name}</h3>
@@ -2661,13 +2739,9 @@
     renderContent();
     initNavbar();
     initDarkMode();
-    initToppers();
-    initAdmissionFormToggle();
+    initSectionLazyLoading();
     initNoticeBoard();
     initSmoothScroll();
-    initCounters();
-    initScrollReveal();
-    initGallery();
     initLightbox();
     initFAQ();
     initTestimonials();
@@ -2675,7 +2749,6 @@
     initWhatsApp();
     initForms();
     initParallax();
-    initTiltEffect();
     initTypingEffect();
     initLazyLoad();
     initCursorGlow();
