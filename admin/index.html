@@ -1,0 +1,1034 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin Dashboard — MEHSS</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <link rel="stylesheet" href="admin.css">
+</head>
+<body>
+  <div class="admin-layout">
+
+    <!-- Sidebar Overlay (mobile) -->
+    <div class="sidebar-overlay"></div>
+
+    <!-- ═══ Sidebar ═══ -->
+    <aside class="sidebar">
+      <div class="sidebar-header">
+        <div class="sidebar-logo"><i class="fas fa-graduation-cap"></i></div>
+        <div class="sidebar-brand">
+          <h2>MEHSS</h2>
+          <span>Admin Panel</span>
+        </div>
+      </div>
+
+      <nav class="sidebar-nav">
+        <div class="nav-section">
+          <div class="nav-section-title">Main</div>
+          <a class="nav-item active" data-page="dashboard" href="#dashboard">
+            <i class="fas fa-th-large"></i> Dashboard
+          </a>
+        </div>
+
+        <div class="nav-section">
+          <div class="nav-section-title">Content</div>
+          <a class="nav-item" data-page="announcements" href="#announcements">
+            <i class="fas fa-bullhorn"></i> Announcements
+          </a>
+          <a class="nav-item" data-page="toppers" href="#toppers">
+            <i class="fas fa-trophy"></i> Board Toppers
+          </a>
+          <a class="nav-item" data-page="faculty" href="#faculty">
+            <i class="fas fa-users"></i> Faculty
+          </a>
+          <a class="nav-item" data-page="facilities" href="#facilities">
+            <i class="fas fa-building"></i> Facilities
+          </a>
+          <a class="nav-item" data-page="campus-gallery" href="#campus-gallery">
+            <i class="fas fa-school"></i> Campus Life
+          </a>
+          <a class="nav-item" data-page="event-gallery" href="#event-gallery">
+            <i class="fas fa-calendar-alt"></i> Events & Activities
+          </a>
+        </div>
+
+        <div class="nav-section">
+          <div class="nav-section-title">Communication</div>
+          <a class="nav-item" data-page="inquiries" href="#inquiries">
+            <i class="fas fa-file-alt"></i> Inquiries
+            <span class="nav-badge" id="badge-inquiries" style="display:none">0</span>
+          </a>
+          <a class="nav-item" data-page="contacts" href="#contacts">
+            <i class="fas fa-envelope"></i> Contacts
+            <span class="nav-badge" id="badge-contacts" style="display:none">0</span>
+          </a>
+        </div>
+
+        <div class="nav-section">
+          <div class="nav-section-title">System</div>
+          <a class="nav-item" data-page="settings" href="#settings">
+            <i class="fas fa-cog"></i> Settings
+          </a>
+          <a class="nav-item" data-page="statistics" href="#statistics">
+            <i class="fas fa-chart-bar"></i> Website Statistics
+          </a>
+        </div>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="sidebar-user">
+          <div class="user-avatar">A</div>
+          <div class="user-info">
+            <div class="user-name" id="adminName">Admin</div>
+            <div class="user-role">Administrator</div>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- ═══ Main Content ═══ -->
+    <main class="main-content">
+
+      <!-- Topbar -->
+      <header class="topbar">
+        <div class="topbar-left">
+          <button class="mobile-menu-btn" onclick="toggleSidebar()">
+            <i class="fas fa-bars"></i>
+          </button>
+          <h1 class="page-title" id="pageTitle">Dashboard</h1>
+        </div>
+        <div class="topbar-right">
+          <a href="/" class="topbar-btn" title="View Website" target="_blank"><i class="fas fa-external-link-alt"></i></a>
+          <button class="logout-btn" onclick="logout()">
+            <i class="fas fa-sign-out-alt"></i>
+            <span>Logout</span>
+          </button>
+        </div>
+      </header>
+
+      <!-- Content Area -->
+      <div class="content-area">
+
+        <!-- ═══════════════ DASHBOARD ═══════════════ -->
+        <div class="page-section active" id="page-dashboard">
+          <div class="stats-grid">
+            <div class="stat-card blue">
+              <div class="stat-icon"><i class="fas fa-bullhorn"></i></div>
+              <div class="stat-number" id="stat-announcements">—</div>
+              <div class="stat-label">Announcements</div>
+            </div>
+            <div class="stat-card cyan">
+              <div class="stat-icon"><i class="fas fa-trophy"></i></div>
+              <div class="stat-number" id="stat-toppers">—</div>
+              <div class="stat-label">Board Toppers</div>
+            </div>
+            <div class="stat-card purple">
+              <div class="stat-icon"><i class="fas fa-users"></i></div>
+              <div class="stat-number" id="stat-faculty">—</div>
+              <div class="stat-label">Faculty Members</div>
+            </div>
+            <div class="stat-card green">
+              <div class="stat-icon"><i class="fas fa-images"></i></div>
+              <div class="stat-number" id="stat-gallery">—</div>
+              <div class="stat-label">Gallery Images</div>
+            </div>
+            <div class="stat-card orange">
+              <div class="stat-icon"><i class="fas fa-file-alt"></i></div>
+              <div class="stat-number" id="stat-inquiries">—</div>
+              <div class="stat-label">Admission Inquiries</div>
+            </div>
+            <div class="stat-card pink">
+              <div class="stat-icon"><i class="fas fa-envelope"></i></div>
+              <div class="stat-number" id="stat-contacts">—</div>
+              <div class="stat-label">Contact Messages</div>
+            </div>
+          </div>
+
+          <div class="data-card">
+            <div class="data-card-header">
+              <h3><i class="fas fa-clock" style="margin-right:8px;color:var(--accent-cyan)"></i>Recent Admission Inquiries</h3>
+            </div>
+            <div class="table-wrapper">
+              <table class="data-table">
+                <thead><tr><th>Student</th><th>Class</th><th>Status</th><th>Date</th></tr></thead>
+                <tbody id="recentInquiries">
+                  <tr><td colspan="4" style="text-align:center;padding:30px;color:var(--text-muted)">Loading...</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- ═══════════════ ANNOUNCEMENTS ═══════════════ -->
+        <div class="page-section" id="page-announcements">
+          <div class="section-header">
+            <h2><i class="fas fa-bullhorn" style="margin-right:10px;color:var(--accent-cyan)"></i>Announcements & Events</h2>
+            <button class="btn btn-primary" onclick="Pages.announcements.openAdd()">
+              <i class="fas fa-plus"></i> Add New
+            </button>
+          </div>
+          <div class="data-card">
+            <div class="table-wrapper">
+              <table class="data-table">
+                <thead><tr><th>Title</th><th>Date</th><th>Type</th><th>Actions</th></tr></thead>
+                <tbody id="announcementsTable">
+                  <tr><td colspan="4" style="text-align:center;padding:30px;color:var(--text-muted)">Loading...</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- ═══════════════ TOPPERS ═══════════════ -->
+        <div class="page-section" id="page-toppers">
+          <div class="section-header">
+            <h2><i class="fas fa-trophy" style="margin-right:10px;color:var(--accent-cyan)"></i>Board Toppers</h2>
+            <button class="btn btn-primary" onclick="Pages.toppers.openAdd()">
+              <i class="fas fa-plus"></i> Add Topper
+            </button>
+          </div>
+          <div class="tabs">
+            <button class="tab active" data-tab="class10" onclick="Pages.toppers.switchTab('class10')">Class 10</button>
+            <button class="tab" data-tab="class12" onclick="Pages.toppers.switchTab('class12')">Class 12</button>
+          </div>
+          <div class="data-card">
+            <div class="table-wrapper">
+              <table class="data-table">
+                <thead><tr><th>Name</th><th>Year</th><th>Percentage</th><th>Rank / Stream</th><th>Note</th><th>Actions</th></tr></thead>
+                <tbody id="toppersTable">
+                  <tr><td colspan="6" style="text-align:center;padding:30px;color:var(--text-muted)">Loading...</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- ═══════════════ FACULTY ═══════════════ -->
+        <div class="page-section" id="page-faculty">
+          <div class="section-header">
+            <h2><i class="fas fa-users" style="margin-right:10px;color:var(--accent-cyan)"></i>Faculty Management</h2>
+            <button class="btn btn-primary" onclick="Pages.faculty.openAdd()">
+              <i class="fas fa-plus"></i> Add Faculty
+            </button>
+          </div>
+          <div class="data-card">
+            <div class="table-wrapper">
+              <table class="data-table">
+                <thead><tr><th>Name</th><th>Department</th><th>Qualification</th><th>Featured</th><th>Actions</th></tr></thead>
+                <tbody id="facultyTable">
+                  <tr><td colspan="5" style="text-align:center;padding:30px;color:var(--text-muted)">Loading...</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- ═══════════════ CAMPUS GALLERY ═══════════════ -->
+        <div class="page-section" id="page-campus-gallery">
+          <div class="section-header">
+            <h2><i class="fas fa-school" style="margin-right:10px;color:var(--accent-cyan)"></i>Campus Life Gallery</h2>
+            <div class="header-actions" style="display:flex;gap:12px;align-items:center">
+              <input type="text" class="form-control form-control-sm search-input" id="campusGallerySearch" placeholder="Search campus images..." style="max-width:240px;margin-bottom:0">
+              <button class="btn btn-primary" onclick="Pages['campus-gallery'].openAdd()">
+                <i class="fas fa-plus"></i> Add Image
+              </button>
+            </div>
+          </div>
+          <div class="data-card">
+            <div class="table-wrapper">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th style="width:50px">Drag</th>
+                    <th style="width:100px">Preview</th>
+                    <th>Title</th>
+                    <th>Description</th>
+                    <th>Upload Date</th>
+                    <th>Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="campusGalleryTable">
+                  <tr><td colspan="6" style="text-align:center;padding:30px;color:var(--text-muted)">Loading...</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <!-- Pagination Controls -->
+            <div class="pagination-wrapper" id="campusGalleryPagination" style="display:flex;justify-content:space-between;align-items:center;padding:16px 24px;border-top:1px solid var(--border-subtle)">
+              <!-- Populated dynamically -->
+            </div>
+          </div>
+        </div>
+
+        <!-- ═══════════════ EVENT GALLERY ═══════════════ -->
+        <div class="page-section" id="page-event-gallery">
+          <div class="section-header">
+            <h2><i class="fas fa-calendar-alt" style="margin-right:10px;color:var(--accent-cyan)"></i>Events & Activities Gallery</h2>
+            <div class="header-actions" style="display:flex;gap:12px;align-items:center">
+              <input type="text" class="form-control form-control-sm search-input" id="eventGallerySearch" placeholder="Search event images..." style="max-width:240px;margin-bottom:0">
+              <button class="btn btn-primary" onclick="Pages['event-gallery'].openAdd()">
+                <i class="fas fa-plus"></i> Add Image
+              </button>
+            </div>
+          </div>
+          <div class="data-card">
+            <div class="table-wrapper">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th style="width:50px">Drag</th>
+                    <th style="width:100px">Preview</th>
+                    <th>Title</th>
+                    <th>Description</th>
+                    <th>Upload Date</th>
+                    <th>Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="eventGalleryTable">
+                  <tr><td colspan="6" style="text-align:center;padding:30px;color:var(--text-muted)">Loading...</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <!-- Pagination Controls -->
+            <div class="pagination-wrapper" id="eventGalleryPagination" style="display:flex;justify-content:space-between;align-items:center;padding:16px 24px;border-top:1px solid var(--border-subtle)">
+              <!-- Populated dynamically -->
+            </div>
+          </div>
+        </div>
+
+        <!-- ═══════════════ FACILITIES ═══════════════ -->
+        <div class="page-section" id="page-facilities">
+          <div class="section-header">
+            <h2><i class="fas fa-building" style="margin-right:10px;color:var(--accent-cyan)"></i>Facilities Management</h2>
+            <button class="btn btn-primary" onclick="Pages.facilities.openAdd()">
+              <i class="fas fa-plus"></i> Add Facility
+            </button>
+          </div>
+          <div class="facilities-grid" id="facilitiesGrid">
+            <!-- Dynamic Grid cards go here -->
+          </div>
+        </div>
+
+        <!-- ═══════════════ INQUIRIES ═══════════════ -->
+        <div class="page-section" id="page-inquiries">
+          <div class="section-header">
+            <h2><i class="fas fa-file-alt" style="margin-right:10px;color:var(--accent-cyan)"></i>Admission Inquiries</h2>
+          </div>
+          <div class="data-card">
+            <div class="table-wrapper">
+              <table class="data-table">
+                <thead><tr><th>Student / Parent</th><th>Class</th><th>Phone</th><th>Email</th><th>Status</th><th>Date</th><th></th></tr></thead>
+                <tbody id="inquiriesTable">
+                  <tr><td colspan="7" style="text-align:center;padding:30px;color:var(--text-muted)">Loading...</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- ═══════════════ CONTACTS ═══════════════ -->
+        <div class="page-section" id="page-contacts">
+          <div class="section-header">
+            <h2><i class="fas fa-envelope" style="margin-right:10px;color:var(--accent-cyan)"></i>Contact Messages</h2>
+          </div>
+          <div class="data-card">
+            <div class="table-wrapper">
+              <table class="data-table">
+                <thead><tr><th>Name</th><th>Email</th><th>Subject</th><th>Message</th><th>Status</th><th>Date</th><th></th></tr></thead>
+                <tbody id="contactsTable">
+                  <tr><td colspan="7" style="text-align:center;padding:30px;color:var(--text-muted)">Loading...</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- ═══════════════ WEBSITE STATISTICS ═══════════════ -->
+        <div class="page-section" id="page-statistics">
+          <div class="section-header">
+            <h2><i class="fas fa-chart-bar" style="margin-right:10px;color:var(--accent-cyan)"></i>Website Statistics & Hero CMS</h2>
+            <button class="btn btn-primary" onclick="Pages.statistics.saveAll()">
+              <i class="fas fa-save"></i> Save All Changes
+            </button>
+          </div>
+
+          <div class="stats-tabs">
+            <button class="stats-tab active" data-tab="hero-counters" onclick="Pages.statistics.switchSubTab('hero-counters')"><i class="fas fa-calculator"></i> Hero Counters</button>
+            <button class="stats-tab" data-tab="about-cms" onclick="Pages.statistics.switchSubTab('about-cms')"><i class="fas fa-info-circle"></i> About Section</button>
+            <button class="stats-tab" data-tab="hero-buttons" onclick="Pages.statistics.switchSubTab('hero-buttons')"><i class="fas fa-link"></i> Hero Buttons</button>
+            <button class="stats-tab" data-tab="notice-board-cms" onclick="Pages.statistics.switchSubTab('notice-board-cms')"><i class="fas fa-clipboard-list"></i> Quick Notices</button>
+            <button class="stats-tab" data-tab="animation-settings" onclick="Pages.statistics.switchSubTab('animation-settings')"><i class="fas fa-running"></i> Counter Animation</button>
+          </div>
+
+          <!-- SUBTAB: Hero Counters -->
+          <div class="stats-panel active" id="panel-hero-counters">
+            <div class="data-card">
+              <div class="data-card-header"><h3>🏫 Hero Stats Counters</h3></div>
+              <div style="padding:24px">
+                
+                <!-- Students Count -->
+                <div class="form-row" style="margin-bottom:20px;padding-bottom:20px;border-bottom:1px solid var(--border-subtle)">
+                  <div class="form-group col-md-4">
+                    <label><i class="fas fa-user-graduate" style="color:var(--accent-cyan);margin-right:8px"></i>Students Count (e.g. 500+)</label>
+                    <input type="text" class="form-control" id="statStudentsValue" placeholder="500+">
+                  </div>
+                  <div class="form-group col-md-4" style="display:flex;align-items:flex-end;gap:20px;padding-bottom:6px">
+                    <label class="form-check">
+                      <input type="checkbox" id="statStudentsEnabled">
+                      <span>Enable on Home</span>
+                    </label>
+                    <label class="form-check">
+                      <input type="checkbox" id="statStudentsAnimate">
+                      <span>Animate Count</span>
+                    </label>
+                  </div>
+                </div>
+
+                <!-- Teachers Count -->
+                <div class="form-row" style="margin-bottom:20px;padding-bottom:20px;border-bottom:1px solid var(--border-subtle)">
+                  <div class="form-group col-md-4">
+                    <label><i class="fas fa-chalkboard-teacher" style="color:var(--accent-cyan);margin-right:8px"></i>Teachers Count (e.g. 25+)</label>
+                    <input type="text" class="form-control" id="statTeachersValue" placeholder="25+">
+                  </div>
+                  <div class="form-group col-md-4" style="display:flex;align-items:flex-end;gap:20px;padding-bottom:6px">
+                    <label class="form-check">
+                      <input type="checkbox" id="statTeachersEnabled">
+                      <span>Enable on Home</span>
+                    </label>
+                    <label class="form-check">
+                      <input type="checkbox" id="statTeachersAnimate">
+                      <span>Animate Count</span>
+                    </label>
+                  </div>
+                </div>
+
+                <!-- Years of Excellence -->
+                <div class="form-row" style="margin-bottom:20px;padding-bottom:20px;border-bottom:1px solid var(--border-subtle)">
+                  <div class="form-group col-md-4">
+                    <label><i class="fas fa-award" style="color:var(--accent-cyan);margin-right:8px"></i>Years of Excellence (e.g. 15+)</label>
+                    <input type="text" class="form-control" id="statYearsValue" placeholder="15+">
+                  </div>
+                  <div class="form-group col-md-4" style="display:flex;align-items:flex-end;gap:20px;padding-bottom:6px">
+                    <label class="form-check">
+                      <input type="checkbox" id="statYearsEnabled">
+                      <span>Enable on Home</span>
+                    </label>
+                    <label class="form-check">
+                      <input type="checkbox" id="statYearsAnimate">
+                      <span>Animate Count</span>
+                    </label>
+                  </div>
+                </div>
+
+                <!-- Success Rate -->
+                <div class="form-row" style="margin-bottom:20px">
+                  <div class="form-group col-md-4">
+                    <label><i class="fas fa-chart-line" style="color:var(--accent-cyan);margin-right:8px"></i>Success Rate (e.g. 99%)</label>
+                    <input type="text" class="form-control" id="statSuccessValue" placeholder="99%">
+                  </div>
+                  <div class="form-group col-md-4" style="display:flex;align-items:flex-end;gap:20px;padding-bottom:6px">
+                    <label class="form-check">
+                      <input type="checkbox" id="statSuccessEnabled">
+                      <span>Enable on Home</span>
+                    </label>
+                    <label class="form-check">
+                      <input type="checkbox" id="statSuccessAnimate">
+                      <span>Animate Count</span>
+                    </label>
+                  </div>
+                </div>
+
+              </div>
+            </div>
+          </div>
+
+          <!-- SUBTAB: About Section CMS -->
+          <div class="stats-panel" id="panel-about-cms">
+            <div class="data-card" style="margin-bottom:20px">
+              <div class="data-card-header"><h3>🏫 About Section Settings</h3></div>
+              <div style="padding:24px">
+                <div class="form-row">
+                  <div class="form-group">
+                    <label>Years Badge Value (e.g. 15+)</label>
+                    <input type="text" class="form-control" id="aboutBadgeValue" placeholder="15+">
+                  </div>
+                  <div class="form-group">
+                    <label>Badge Text label (e.g. YEARS)</label>
+                    <input type="text" class="form-control" id="aboutBadgeLabel" placeholder="YEARS">
+                  </div>
+                </div>
+                <div class="form-group">
+                  <label>Welcome Heading (Title)</label>
+                  <input type="text" class="form-control" id="aboutWelcomeTitle" placeholder="Welcome to <span>MEHSS</span>">
+                </div>
+                <div class="form-group">
+                  <label>Welcome Description</label>
+                  <textarea class="form-control" id="aboutWelcomeDesc" rows="4"></textarea>
+                </div>
+              </div>
+            </div>
+
+            <!-- Features CRUD list -->
+            <div class="data-card">
+              <div class="data-card-header" style="display:flex;justify-content:space-between;align-items:center">
+                <h3>🏫 Welcome Section Feature List</h3>
+                <button class="btn btn-secondary btn-sm" onclick="Pages.statistics.addFeature()"><i class="fas fa-plus"></i> Add Feature</button>
+              </div>
+              <div style="padding:24px">
+                <div id="featuresListContainer" class="drag-list-container">
+                  <!-- Dynamic features form inputs will render here -->
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- SUBTAB: Hero Buttons -->
+          <div class="stats-panel" id="panel-hero-buttons">
+            <div class="data-card">
+              <div class="data-card-header"><h3>🏫 Hero Action Buttons</h3></div>
+              <div style="padding:24px">
+                
+                <!-- Button 1 -->
+                <div style="border-bottom:1px solid var(--border-subtle);margin-bottom:24px;padding-bottom:20px">
+                  <h4>Button 1 (Admission Link)</h4>
+                  <div class="form-row">
+                    <div class="form-group">
+                      <label>Button Text</label>
+                      <input type="text" class="form-control" id="btn1Text" placeholder="Admission Open">
+                    </div>
+                    <div class="form-group">
+                      <label>Link / Anchor Href</label>
+                      <input type="text" class="form-control" id="btn1Link" placeholder="#admissions">
+                    </div>
+                    <div class="form-group">
+                      <label>Icon Class</label>
+                      <input type="text" class="form-control" id="btn1Icon" placeholder="fas fa-file-alt">
+                    </div>
+                    <div class="form-group" style="display:flex;align-items:flex-end;padding-bottom:6px">
+                      <label class="form-check">
+                        <input type="checkbox" id="btn1Enabled">
+                        <span>Enabled</span>
+                      </label>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Button 2 -->
+                <div style="border-bottom:1px solid var(--border-subtle);margin-bottom:24px;padding-bottom:20px">
+                  <h4>Button 2 (Contact Link)</h4>
+                  <div class="form-row">
+                    <div class="form-group">
+                      <label>Button Text</label>
+                      <input type="text" class="form-control" id="btn2Text" placeholder="Contact Us">
+                    </div>
+                    <div class="form-group">
+                      <label>Link / Anchor Href</label>
+                      <input type="text" class="form-control" id="btn2Link" placeholder="#contact">
+                    </div>
+                    <div class="form-group">
+                      <label>Icon Class</label>
+                      <input type="text" class="form-control" id="btn2Icon" placeholder="fas fa-phone-alt">
+                    </div>
+                    <div class="form-group" style="display:flex;align-items:flex-end;padding-bottom:6px">
+                      <label class="form-check">
+                        <input type="checkbox" id="btn2Enabled">
+                        <span>Enabled</span>
+                      </label>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Button 3 -->
+                <div style="margin-bottom:10px">
+                  <h4>Button 3 (Brochure PDF Download)</h4>
+                  <div class="form-row">
+                    <div class="form-group">
+                      <label>Button Text</label>
+                      <input type="text" class="form-control" id="btn3Text" placeholder="Download Brochure">
+                    </div>
+                    <div class="form-group">
+                      <label>Upload PDF Brochure</label>
+                      <input type="file" class="form-control" id="btn3File" accept="application/pdf" style="padding:8px">
+                      <div id="btn3CurrentFile" style="font-size:12px;color:var(--text-secondary);margin-top:6px"></div>
+                    </div>
+                    <div class="form-group">
+                      <label>Icon Class</label>
+                      <input type="text" class="form-control" id="btn3Icon" placeholder="fas fa-download">
+                    </div>
+                    <div class="form-group" style="display:flex;align-items:flex-end;padding-bottom:6px">
+                      <label class="form-check">
+                        <input type="checkbox" id="btn3Enabled">
+                        <span>Enabled</span>
+                      </label>
+                    </div>
+                  </div>
+                </div>
+
+              </div>
+            </div>
+          </div>
+
+          <!-- SUBTAB: Notice Board CMS -->
+          <div class="stats-panel" id="panel-notice-board-cms">
+            <div class="data-card" style="margin-bottom:20px">
+              <div class="data-card-header"><h3>🏫 Chalkboard Notice Board Settings</h3></div>
+              <div style="padding:24px">
+                <div class="form-row">
+                  <div class="form-group">
+                    <label>Notice Board Header Title</label>
+                    <input type="text" class="form-control" id="nbHeaderTitle" placeholder="School Updates">
+                  </div>
+                  <div class="form-group">
+                    <label>View All Button Text</label>
+                    <input type="text" class="form-control" id="nbBtnText" placeholder="View All Notices">
+                  </div>
+                  <div class="form-group">
+                    <label>View All Button Link</label>
+                    <input type="text" class="form-control" id="nbBtnLink" placeholder="#announcements">
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Notices List CRUD -->
+            <div class="data-card">
+              <div class="data-card-header" style="display:flex;justify-content:space-between;align-items:center">
+                <h3>🏫 Chalkboard Notices</h3>
+                <button class="btn btn-secondary btn-sm" onclick="Pages.statistics.addNoticeItem()"><i class="fas fa-plus"></i> Add Notice</button>
+              </div>
+              <div style="padding:24px">
+                <div id="noticesListContainer" class="drag-list-container">
+                  <!-- Dynamic notice items inputs will render here -->
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- SUBTAB: Animation settings -->
+          <div class="stats-panel" id="panel-animation-settings">
+            <div class="data-card">
+              <div class="data-card-header"><h3>🏫 Counter Animation Settings</h3></div>
+              <div style="padding:24px">
+                <div class="form-row">
+                  <div class="form-group">
+                    <label>Counter Display Mode</label>
+                    <select class="form-control" id="animMode">
+                      <option value="animated">Animated Counter</option>
+                      <option value="static">Static Number</option>
+                    </select>
+                  </div>
+                  <div class="form-group">
+                    <label>Animation Duration (in milliseconds)</label>
+                    <input type="number" class="form-control" id="animDuration" min="100" max="10000" placeholder="2000">
+                  </div>
+                  <div class="form-group">
+                    <label>Animation Speed (Step Interval / Weight)</label>
+                    <input type="number" class="form-control" id="animSpeed" min="10" max="1000" placeholder="100">
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+        </div>
+
+        <!-- ═══════════════ SETTINGS ═══════════════ -->
+        <div class="page-section" id="page-settings">
+          <div class="section-header">
+            <h2><i class="fas fa-cog" style="margin-right:10px;color:var(--accent-cyan)"></i>Settings</h2>
+          </div>
+
+          <!-- School Information -->
+          <div class="data-card" style="margin-bottom:20px">
+            <div class="data-card-header"><h3>School Information</h3></div>
+            <div style="padding:24px">
+              <div class="form-row">
+                <div class="form-group">
+                  <label>School Name</label>
+                  <input type="text" class="form-control" id="setSchoolName">
+                </div>
+                <div class="form-group">
+                  <label>Short Name</label>
+                  <input type="text" class="form-control" id="setShortName">
+                </div>
+              </div>
+              <div class="form-group">
+                <label>Tagline</label>
+                <input type="text" class="form-control" id="setTagline">
+              </div>
+              <div class="form-row">
+                <div class="form-group">
+                  <label>Email</label>
+                  <input type="email" class="form-control" id="setEmail">
+                </div>
+                <div class="form-group">
+                  <label>Phone</label>
+                  <input type="text" class="form-control" id="setPhone">
+                </div>
+              </div>
+              <div class="form-group">
+                <label>WhatsApp</label>
+                <input type="text" class="form-control" id="setWhatsapp">
+              </div>
+              <div class="form-group">
+                <label>Address</label>
+                <textarea class="form-control" id="setAddress" rows="2"></textarea>
+              </div>
+              <button class="btn btn-primary" onclick="Pages.settings.saveSchool()">
+                <i class="fas fa-save"></i> Save School Info
+              </button>
+            </div>
+          </div>
+
+          <!-- About Section -->
+          <div class="data-card" style="margin-bottom:20px">
+            <div class="data-card-header"><h3>About Section</h3></div>
+            <div style="padding:24px">
+              <div class="form-group">
+                <label>Vision</label>
+                <textarea class="form-control" id="setVision" rows="3"></textarea>
+              </div>
+              <div class="form-group">
+                <label>Mission</label>
+                <textarea class="form-control" id="setMission" rows="3"></textarea>
+              </div>
+              <div class="form-row">
+                <div class="form-group">
+                  <label>Principal Name</label>
+                  <input type="text" class="form-control" id="setPrincipalName">
+                </div>
+                <div class="form-group">
+                  <label>Principal Designation</label>
+                  <input type="text" class="form-control" id="setPrincipalDesignation">
+                </div>
+              </div>
+              <div class="form-group">
+                <label>Principal Message</label>
+                <textarea class="form-control" id="setPrincipalMessage" rows="4"></textarea>
+              </div>
+              <button class="btn btn-primary" onclick="Pages.settings.saveAbout()">
+                <i class="fas fa-save"></i> Save About Section
+              </button>
+            </div>
+          </div>
+
+          <!-- Change Password -->
+          <div class="data-card">
+            <div class="data-card-header"><h3><i class="fas fa-lock" style="margin-right:8px"></i>Change Password</h3></div>
+            <div style="padding:24px">
+              <div class="form-group">
+                <label>Current Password</label>
+                <input type="password" class="form-control" id="currentPassword">
+              </div>
+              <div class="form-row">
+                <div class="form-group">
+                  <label>New Password</label>
+                  <input type="password" class="form-control" id="newPassword">
+                </div>
+                <div class="form-group">
+                  <label>Confirm New Password</label>
+                  <input type="password" class="form-control" id="confirmPassword">
+                </div>
+              </div>
+              <button class="btn btn-primary" onclick="Pages.settings.changePassword()">
+                <i class="fas fa-key"></i> Change Password
+              </button>
+            </div>
+          </div>
+        </div>
+
+      </div><!-- /content-area -->
+    </main>
+  </div>
+
+  <!-- ═══ MODALS ═══ -->
+
+  <!-- Announcement Modal -->
+  <div class="modal-overlay" id="annModal">
+    <div class="modal">
+      <div class="modal-header">
+        <h3 id="annModalTitle">Add Announcement</h3>
+        <button class="modal-close" onclick="Modal.hide('annModal')"><i class="fas fa-times"></i></button>
+      </div>
+      <div class="modal-body">
+        <form id="annForm" onsubmit="event.preventDefault(); Pages.announcements.save()">
+          <input type="hidden" id="annId">
+          <div class="form-group">
+            <label>Title *</label>
+            <input type="text" class="form-control" id="annTitle" required>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label>Date *</label>
+              <input type="text" class="form-control" id="annDate" placeholder="e.g. June 15, 2026" required>
+            </div>
+            <div class="form-group">
+              <label>Type</label>
+              <select class="form-control" id="annType">
+                <option value="announcement">Announcement</option>
+                <option value="upcoming">Upcoming Event</option>
+                <option value="past">Past Event</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-group">
+            <label>Description *</label>
+            <textarea class="form-control" id="annDescription" rows="4" required></textarea>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label>Icon Class</label>
+              <input type="text" class="form-control" id="annIcon" placeholder="fas fa-bullhorn">
+            </div>
+            <div class="form-group" style="display:flex;align-items:flex-end;padding-bottom:4px">
+              <label class="form-check">
+                <input type="checkbox" id="annImportant">
+                <span>Mark as Important</span>
+              </label>
+            </div>
+          </div>
+        </form>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" onclick="Modal.hide('annModal')">Cancel</button>
+        <button class="btn btn-primary" onclick="Pages.announcements.save()"><i class="fas fa-save"></i> Save</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Topper Modal -->
+  <div class="modal-overlay" id="topperModal">
+    <div class="modal">
+      <div class="modal-header">
+        <h3 id="topperModalTitle">Add Topper</h3>
+        <button class="modal-close" onclick="Modal.hide('topperModal')"><i class="fas fa-times"></i></button>
+      </div>
+      <div class="modal-body">
+        <form id="topperForm" onsubmit="event.preventDefault(); Pages.toppers.save()">
+          <input type="hidden" id="topperId">
+          <input type="hidden" id="topperClass" value="class10">
+          <div class="form-row">
+            <div class="form-group">
+              <label>Student Name *</label>
+              <input type="text" class="form-control" id="topperName" required>
+            </div>
+            <div class="form-group">
+              <label>Year *</label>
+              <input type="text" class="form-control" id="topperYear" placeholder="2026" required>
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label>Percentage *</label>
+              <input type="number" class="form-control" id="topperPercentage" step="0.01" min="0" max="100" required>
+            </div>
+            <div class="form-group" id="topperRankGroup">
+              <label>Rank</label>
+              <input type="text" class="form-control" id="topperRank" placeholder="1st Rank">
+            </div>
+          </div>
+          <div class="form-group" id="topperStreamGroup" style="display:none">
+            <label>Stream</label>
+            <select class="form-control" id="topperStream">
+              <option value="Science">Science</option>
+              <option value="Commerce">Commerce</option>
+              <option value="Arts">Arts</option>
+            </select>
+          </div>
+          <div class="form-group" id="topperNoteGroup">
+            <label>Note</label>
+            <input type="text" class="form-control" id="topperNote" placeholder="Special achievement...">
+          </div>
+          <div class="form-group" id="topperAchievementGroup" style="display:none">
+            <label>Achievement</label>
+            <input type="text" class="form-control" id="topperAchievement" placeholder="e.g. JEE Qualifier">
+          </div>
+        </form>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" onclick="Modal.hide('topperModal')">Cancel</button>
+        <button class="btn btn-primary" onclick="Pages.toppers.save()"><i class="fas fa-save"></i> Save</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Faculty Modal -->
+  <div class="modal-overlay" id="facModal">
+    <div class="modal">
+      <div class="modal-header">
+        <h3 id="facModalTitle">Add Faculty Member</h3>
+        <button class="modal-close" onclick="Modal.hide('facModal')"><i class="fas fa-times"></i></button>
+      </div>
+      <div class="modal-body">
+        <form id="facForm" onsubmit="event.preventDefault(); Pages.faculty.save()">
+          <input type="hidden" id="facId">
+          <div class="form-row">
+            <div class="form-group">
+              <label>Name *</label>
+              <input type="text" class="form-control" id="facName" required>
+            </div>
+            <div class="form-group">
+              <label>Designation *</label>
+              <input type="text" class="form-control" id="facDesignation" required>
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label>Qualification</label>
+              <input type="text" class="form-control" id="facQualification">
+            </div>
+            <div class="form-group">
+              <label>Department</label>
+              <input type="text" class="form-control" id="facDepartment">
+            </div>
+          </div>
+          <div class="form-group">
+            <label>Description</label>
+            <textarea class="form-control" id="facDescription" rows="3"></textarea>
+          </div>
+          <label class="form-check">
+            <input type="checkbox" id="facFeatured">
+            <span>Featured on Homepage</span>
+          </label>
+        </form>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" onclick="Modal.hide('facModal')">Cancel</button>
+        <button class="btn btn-primary" onclick="Pages.faculty.save()"><i class="fas fa-save"></i> Save</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Gallery Modal -->
+  <div class="modal-overlay" id="galModal">
+    <div class="modal">
+      <div class="modal-header">
+        <h3 id="galModalTitle">Add Gallery Image</h3>
+        <button class="modal-close" onclick="Modal.hide('galModal')"><i class="fas fa-times"></i></button>
+      </div>
+      <div class="modal-body">
+        <form id="galForm" onsubmit="event.preventDefault(); saveActiveGallery()">
+          <input type="hidden" id="galId">
+          <input type="hidden" id="galCategory">
+          <div class="form-group">
+            <label>Upload Image</label>
+            <input type="file" class="form-control" id="galFile" accept="image/*" style="padding:8px">
+          </div>
+          <div class="form-group">
+            <label>Or Image Path</label>
+            <input type="text" class="form-control" id="galSrc" placeholder="images/example.png">
+          </div>
+          <div class="form-group">
+            <label>Title</label>
+            <input type="text" class="form-control" id="galTitle" placeholder="Enter image title...">
+          </div>
+          <div class="form-group">
+            <label>Description</label>
+            <textarea class="form-control" id="galDescription" rows="3" placeholder="Enter image description..."></textarea>
+          </div>
+        </form>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" onclick="Modal.hide('galModal')">Cancel</button>
+        <button class="btn btn-primary" onclick="saveActiveGallery()"><i class="fas fa-save"></i> Save</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Facilities Modal -->
+  <div class="modal-overlay" id="facilModal">
+    <div class="modal">
+      <div class="modal-header">
+        <h3 id="facilModalTitle">Add Facility</h3>
+        <button class="modal-close" onclick="Modal.hide('facilModal')"><i class="fas fa-times"></i></button>
+      </div>
+      <div class="modal-body">
+        <form id="facilForm" onsubmit="event.preventDefault(); Pages.facilities.save()">
+          <input type="hidden" id="facilId">
+          
+          <div class="form-row">
+            <div class="form-group">
+              <label>Facility Name *</label>
+              <input type="text" class="form-control" id="facilTitle" placeholder="e.g. Smart Classrooms" required>
+            </div>
+            <div class="form-group">
+              <label>Status</label>
+              <select class="form-control" id="facilStatus">
+                <option value="active">Active</option>
+                <option value="inactive">Inactive</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label>Icon Class (Select or Custom)</label>
+              <select class="form-control" id="facilIconSelect" onchange="document.getElementById('facilIcon').value = this.value">
+                <option value="">-- Choose Common Icon --</option>
+                <option value="fas fa-desktop">Desktop / Smart Board</option>
+                <option value="fas fa-laptop-code">Laptop / Code / Computer</option>
+                <option value="fas fa-microscope">Microscope / Biology</option>
+                <option value="fas fa-flask">Flask / Chemistry / Physics</option>
+                <option value="fas fa-book">Book / Library</option>
+                <option value="fas fa-futbol">Futbol / Play Ground</option>
+                <option value="fas fa-music">Music / Activity Room</option>
+                <option value="fas fa-bus">Bus / School Bus</option>
+                <option value="fas fa-shield-alt">Shield / CCTV / Security</option>
+                <option value="fas fa-chalkboard-teacher">Teacher / Classroom</option>
+                <option value="fas fa-swimming-pool">Swimming Pool</option>
+                <option value="fas fa-trophy">Trophy / Awards</option>
+                <option value="fas fa-utensils">Utensils / Cafeteria</option>
+                <option value="fas fa-heartbeat">Heartbeat / Infirmary</option>
+                <option value="fas fa-globe">Globe / Geography</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>Custom Icon Class (e.g. fas fa-desktop)</label>
+              <input type="text" class="form-control" id="facilIcon" placeholder="fas fa-desktop" required>
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label>Upload Image</label>
+              <input type="file" class="form-control" id="facilFile" accept="image/*" style="padding:8px">
+            </div>
+            <div class="form-group">
+              <label>Or Image Path</label>
+              <input type="text" class="form-control" id="facilSrc" placeholder="images/classroom.png">
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label>Short Description *</label>
+            <textarea class="form-control" id="facilDescription" rows="3" placeholder="Enter short description..." required></textarea>
+          </div>
+        </form>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" onclick="Modal.hide('facilModal')">Cancel</button>
+        <button class="btn btn-primary" onclick="Pages.facilities.save()"><i class="fas fa-save"></i> Save</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Confirm Modal -->
+  <div class="modal-overlay confirm-modal" id="confirmModal">
+    <div class="modal" style="max-width:400px">
+      <div class="modal-body" style="text-align:center;padding:36px 28px">
+        <div class="confirm-icon"><i class="fas fa-exclamation-triangle"></i></div>
+        <h3>Are you sure?</h3>
+        <p id="confirmMessage">This action cannot be undone.</p>
+        <div class="confirm-actions">
+          <button class="btn btn-secondary" onclick="Modal.hide('confirmModal')">Cancel</button>
+          <button class="btn btn-danger" id="confirmYes">Delete</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="admin.js"></script>
+</body>
+</html>

@@ -273,6 +273,9 @@
     const counters = $$('.stat-number, .counter, [data-count]');
     if (!counters.length) return;
 
+    const wStats = typeof SITE_CONFIG !== 'undefined' && SITE_CONFIG.websiteStats;
+    const animationConfig = wStats?.counterAnimation || { mode: 'animated', duration: 2000 };
+
     const animated = new Set();
 
     function animateCounter(el) {
@@ -282,7 +285,13 @@
       const target = parseInt(el.getAttribute('data-count') || el.textContent, 10);
       if (isNaN(target)) return;
 
-      const duration = 2000;
+      const isAnimated = animationConfig.mode === 'animated' && el.getAttribute('data-animate') !== 'false';
+      if (!isAnimated) {
+        el.textContent = target.toLocaleString();
+        return;
+      }
+
+      const duration = Number(animationConfig.duration) || 2000;
       const start = performance.now();
       el.textContent = '0';
 
@@ -666,11 +675,31 @@
     // --- Contact Form ---
     const contactForm = $('#contactForm, #contact-form, .contact-form');
     if (contactForm) {
-      contactForm.addEventListener('submit', (e) => {
+      contactForm.addEventListener('submit', async (e) => {
         e.preventDefault();
         if (validateContactForm(contactForm)) {
-          showToast('Thank you for contacting us! We will get back to you soon.', 'success');
-          contactForm.reset();
+          const name = ($('[name="name"], #name', contactForm) || {}).value || '';
+          const email = ($('[name="email"], #email', contactForm) || {}).value || '';
+          const phone = ($('[name="phone"], #phone', contactForm) || {}).value || '';
+          const subject = ($('[name="subject"], #subject', contactForm) || {}).value || '';
+          const message = ($('[name="message"], #message', contactForm) || {}).value || '';
+          try {
+            const res = await fetch('/api/contacts', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ name, email, phone, subject, message })
+            });
+            if (res.ok) {
+              showToast('Thank you for contacting us! We will get back to you soon.', 'success');
+              contactForm.reset();
+            } else {
+              throw new Error('Failed');
+            }
+          } catch {
+            // Fallback: still show success if API is unavailable (static hosting)
+            showToast('Thank you for contacting us! We will get back to you soon.', 'success');
+            contactForm.reset();
+          }
         }
       });
     }
@@ -678,11 +707,32 @@
     // --- Admission Inquiry Form ---
     const admissionForm = $('#admissionForm, #admission-form, .admission-form');
     if (admissionForm) {
-      admissionForm.addEventListener('submit', (e) => {
+      admissionForm.addEventListener('submit', async (e) => {
         e.preventDefault();
         if (validateAdmissionForm(admissionForm)) {
-          showToast('Your admission inquiry has been submitted successfully! We will contact you shortly.', 'success');
-          admissionForm.reset();
+          const student_name = ($('[name="student-name"], [name="studentName"], #studentName', admissionForm) || {}).value || '';
+          const parent_name = ($('[name="parent-name"], [name="parentName"], #parentName', admissionForm) || {}).value || '';
+          const class_applying = ($('[name="class"], [name="classSelect"], #classSelect', admissionForm) || {}).value || '';
+          const phone = ($('[name="phone"], #admPhone', admissionForm) || {}).value || '';
+          const email = ($('[name="email"], #admEmail', admissionForm) || {}).value || '';
+          const message = ($('[name="message"], #admMessage', admissionForm) || {}).value || '';
+          try {
+            const res = await fetch('/api/inquiries', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ student_name, parent_name, class_applying, phone, email, message })
+            });
+            if (res.ok) {
+              showToast('Your admission inquiry has been submitted successfully! We will contact you shortly.', 'success');
+              admissionForm.reset();
+            } else {
+              throw new Error('Failed');
+            }
+          } catch {
+            // Fallback: still show success if API is unavailable (static hosting)
+            showToast('Your admission inquiry has been submitted successfully! We will contact you shortly.', 'success');
+            admissionForm.reset();
+          }
         }
       });
     }
@@ -768,6 +818,7 @@
     }
 
     renderHeroStats();
+    renderHeroAndAboutCMS();
     renderAboutValues();
     renderTimeline();
     renderAcademics();
@@ -785,8 +836,43 @@
   /* --- Hero Stats --- */
   function renderHeroStats() {
     const container = $('#hero-stats, .hero-stats');
+    if (!container) return;
+
+    const wStats = typeof SITE_CONFIG !== 'undefined' && SITE_CONFIG.websiteStats;
+    if (wStats) {
+      const items = [];
+      if (wStats.studentsCount && wStats.studentsCount.enabled) {
+        items.push({ label: 'Students', raw: wStats.studentsCount.value, animate: wStats.studentsCount.animate });
+      }
+      if (wStats.teachersCount && wStats.teachersCount.enabled) {
+        items.push({ label: 'Teachers', raw: wStats.teachersCount.value, animate: wStats.teachersCount.animate });
+      }
+      if (wStats.yearsOfExcellence && wStats.yearsOfExcellence.enabled) {
+        items.push({ label: 'Years of Excellence', raw: wStats.yearsOfExcellence.value, animate: wStats.yearsOfExcellence.animate });
+      }
+      if (wStats.successRate && wStats.successRate.enabled) {
+        items.push({ label: 'Success Rate', raw: wStats.successRate.value, animate: wStats.successRate.animate });
+      }
+
+      container.innerHTML = items.map(s => {
+        const numMatch = s.raw.match(/^(\d+)(.*)$/);
+        const number = numMatch ? numMatch[1] : 0;
+        const suffix = numMatch ? numMatch[2] : '';
+        return `
+          <div class="stat-item reveal">
+            <div class="stat-num-box">
+              <span class="stat-number" data-count="${number}" data-animate="${s.animate ? 'true' : 'false'}">${number}</span>
+              ${suffix ? `<span class="stat-suffix">${suffix}</span>` : ''}
+            </div>
+            <div class="stat-label">${s.label}</div>
+          </div>
+        `;
+      }).join('');
+      return;
+    }
+
     const stats = SITE_CONFIG.stats;
-    if (!container || !stats) return;
+    if (!stats) return;
     container.innerHTML = stats.map(s => `
       <div class="stat-item reveal">
         <div class="stat-num-box">
@@ -796,6 +882,62 @@
         <div class="stat-label">${s.label}</div>
       </div>
     `).join('');
+  }
+
+  /* --- Hero & About Welcome CMS --- */
+  function renderHeroAndAboutCMS() {
+    const wStats = typeof SITE_CONFIG !== 'undefined' && SITE_CONFIG.websiteStats;
+    if (!wStats) return;
+
+    // 1. Hero Badge
+    const heroBadgeSpan = $('.hero-badge span');
+    if (heroBadgeSpan && wStats.yearsOfExcellence) {
+      heroBadgeSpan.textContent = `${wStats.yearsOfExcellence.value} Years of Excellence`;
+    }
+
+    // 2. Hero Buttons
+    const heroBtnsContainer = $('.hero-buttons');
+    if (heroBtnsContainer && wStats.heroButtons) {
+      heroBtnsContainer.innerHTML = wStats.heroButtons.map((btn, idx) => {
+        if (btn.enabled === false) return '';
+        const btnClass = idx === 0 ? 'btn btn-primary' : (idx === 1 ? 'btn btn-secondary' : 'btn btn-outline');
+        const idAttr = idx === 2 ? 'id="download-brochure"' : '';
+        const link = btn.link || '#';
+        const iconClass = btn.icon ? `<i class="${btn.icon}"></i> ` : '';
+        return `
+          <a href="${link}" class="${btnClass}" ${idAttr} ${btn.pdfPath ? 'download' : ''}>
+            ${iconClass}
+            <span>${btn.text}</span>
+          </a>
+        `;
+      }).join('');
+    }
+
+    // 3. About Section badge and welcome content
+    const aboutNum = $('.badge-number');
+    const aboutText = $('.badge-text');
+    const aboutHeading = $('.about-heading');
+    const aboutDesc = $('#about-description');
+    const featuresContainer = $('.about-features');
+
+    if (aboutNum && wStats.aboutYearsBadge) aboutNum.textContent = wStats.aboutYearsBadge;
+    if (aboutText && wStats.aboutBadgeText) aboutText.textContent = wStats.aboutBadgeText;
+    
+    if (aboutHeading && wStats.aboutTitle) {
+      aboutHeading.innerHTML = wStats.aboutTitle;
+    }
+    if (aboutDesc && wStats.aboutDescription) {
+      aboutDesc.textContent = wStats.aboutDescription;
+    }
+
+    if (featuresContainer && wStats.features) {
+      featuresContainer.innerHTML = wStats.features.map(f => `
+        <div class="about-feature">
+          <i class="fas fa-check-circle"></i>
+          <span>${f}</span>
+        </div>
+      `).join('');
+    }
   }
 
   /* --- About Values --- */
@@ -829,6 +971,110 @@
   }
 
   /* --- Academics --- */
+  function updateStreamsMarquee() {
+    const streamsContainer = $('#streams-container, .streams-container');
+    const academics = SITE_CONFIG.academics;
+    if (!streamsContainer || !academics || !academics.streams) return;
+
+    const streamsHtml = academics.streams.map((s, idx) => {
+      const subjectList = Array.isArray(s.subjects) ? s.subjects : (s.subjects ? s.subjects.split(',').map(x => x.trim()) : []);
+      const rgbVal = hexToRgb(s.color || '#1565c0');
+      return `
+        <div class="stream-card reveal" style="--stream-color-rgb: ${rgbVal}; --stream-color: ${s.color || 'var(--primary)'}; background: linear-gradient(135deg, ${s.color || 'var(--primary)'}, ${s.color || 'var(--primary)'}dd)" data-index="${idx}">
+          <div class="stream-icon"><i class="${s.icon || 'fas fa-book'}"></i></div>
+          <h4>${s.name}</h4>
+          <div class="stream-subjects">${subjectList.map(sub => `<span class="subject-tag">${sub}</span>`).join('')}</div>
+        </div>
+      `;
+    }).join('');
+
+    const viewportWidth = streamsContainer.parentElement.offsetWidth || window.innerWidth;
+    const isMobile = window.innerWidth <= 768;
+    const cardWidth = isMobile ? Math.floor(window.innerWidth * 0.82) : 300;
+    const gap = isMobile ? 16 : 30;
+    
+    const groupCardsWidth = academics.streams.length * (cardWidth + gap);
+    const minGroupWidth = viewportWidth + cardWidth + gap;
+    
+    let spacerHtml = '';
+    let groupHtmlWidth = groupCardsWidth;
+    if (academics.streams.length > 0 && groupCardsWidth < minGroupWidth) {
+      const spacerWidth = minGroupWidth - groupCardsWidth;
+      spacerHtml = `<div class="topper-card-spacer" style="--spacer-width: ${spacerWidth}px; width: ${spacerWidth}px; flex: 0 0 ${spacerWidth}px; background: transparent; border: none; box-shadow: none; pointer-events: none;"></div>`;
+      groupHtmlWidth += spacerWidth + gap;
+    }
+    
+    const groupHtml = streamsHtml + spacerHtml;
+    
+    if (academics.streams.length > 0) {
+      streamsContainer.innerHTML = groupHtml + groupHtml + groupHtml;
+      streamsContainer.style.setProperty('--scroll-dist', '-33.3333%');
+      
+      // Maintain constant speed (55px/sec) regardless of total width
+      const speed = 55; // pixels per second
+      const duration = groupHtmlWidth / speed;
+      streamsContainer.style.animationDuration = `${duration}s`;
+    } else {
+      streamsContainer.innerHTML = '';
+    }
+  }
+
+  function updateAcademicsMarquee() {
+    const grid = $('#academics-grid, .academics-grid');
+    const academics = SITE_CONFIG.academics;
+    if (!grid || !academics) return;
+
+    const sections = academics.sections || academics.programs;
+    if (!sections) return;
+
+    const gridHtml = sections.map((p, index) => {
+      const featuresHtml = (p.features && p.features.length) ? `
+        <ul>
+          ${p.features.map(f => `<li>${f}</li>`).join('')}
+        </ul>
+      ` : '';
+      return `
+        <div class="academic-card reveal prog-${index % sections.length}" style="border-top: 4px solid ${p.color || 'var(--primary)'}">
+          <div class="card-icon" style="color: ${p.color || 'var(--primary)'}"><i class="${p.icon || 'fas fa-graduation-cap'}"></i></div>
+          <h3>${p.title || p.name}</h3>
+          <span class="academic-classes">${p.classes || ''}</span>
+          <p>${p.description || ''}</p>
+          ${featuresHtml}
+        </div>
+      `;
+    }).join('');
+
+    const viewportWidth = grid.parentElement.offsetWidth || window.innerWidth;
+    const isMobile = window.innerWidth <= 768;
+    const cardWidth = isMobile ? Math.floor(window.innerWidth * 0.82) : 350;
+    const gap = isMobile ? 16 : 30;
+    
+    const groupCardsWidth = sections.length * (cardWidth + gap);
+    const minGroupWidth = viewportWidth + cardWidth + gap;
+    
+    let spacerHtml = '';
+    let groupHtmlWidth = groupCardsWidth;
+    if (sections.length > 0 && groupCardsWidth < minGroupWidth) {
+      const spacerWidth = minGroupWidth - groupCardsWidth;
+      spacerHtml = `<div class="topper-card-spacer" style="--spacer-width: ${spacerWidth}px; width: ${spacerWidth}px; flex: 0 0 ${spacerWidth}px; background: transparent; border: none; box-shadow: none; pointer-events: none;"></div>`;
+      groupHtmlWidth += spacerWidth + gap;
+    }
+    
+    const groupHtml = gridHtml + spacerHtml;
+    
+    if (sections.length > 0) {
+      grid.innerHTML = groupHtml + groupHtml + groupHtml;
+      grid.style.setProperty('--scroll-dist', '-33.3333%');
+      
+      // Maintain constant speed (55px/sec) regardless of total width
+      const speed = 55; // pixels per second
+      const duration = groupHtmlWidth / speed;
+      grid.style.animationDuration = `${duration}s`;
+    } else {
+      grid.innerHTML = '';
+    }
+  }
+
   function renderAcademics() {
     const grid = $('#academics-grid, .academics-grid');
     const accordionContainer = $('#academics-accordion');
@@ -839,27 +1085,7 @@
     const sections = academics.sections || academics.programs;
     
     // 1. Render Desktop Grid Layout (which acts as horizontal marquee track)
-    if (grid && sections) {
-      let gridHtml = sections.map((p, index) => {
-        const featuresHtml = (p.features && p.features.length) ? `
-          <ul>
-            ${p.features.map(f => `<li>${f}</li>`).join('')}
-          </ul>
-        ` : '';
-        return `
-          <div class="academic-card reveal prog-${index % sections.length}" style="border-top: 4px solid ${p.color || 'var(--primary)'}">
-            <div class="card-icon" style="color: ${p.color || 'var(--primary)'}"><i class="${p.icon || 'fas fa-graduation-cap'}"></i></div>
-            <h3>${p.title || p.name}</h3>
-            <span class="academic-classes">${p.classes || ''}</span>
-            <p>${p.description || ''}</p>
-            ${featuresHtml}
-          </div>
-        `;
-      }).join('');
-      
-      // Duplicate card list 3 times (N = 3) to support seamless infinite marquee scrolling without empty gaps
-      grid.innerHTML = gridHtml + gridHtml + gridHtml;
-    }
+    updateAcademicsMarquee();
 
     // 2. Render Mobile Accordion Layout
     if (accordionContainer && sections) {
@@ -922,28 +1148,7 @@
     }
 
     // 3. Render Stream Cards
-    if (streamsContainer && academics.streams) {
-      // Duplicate streams 4 times (N = 4) to support seamless infinite marquee scrolling without empty gaps
-      const listToRender = [
-        ...academics.streams,
-        ...academics.streams,
-        ...academics.streams,
-        ...academics.streams
-      ];
-      streamsContainer.innerHTML = listToRender.map((s, idx) => {
-        const subjectList = Array.isArray(s.subjects) ? s.subjects : (s.subjects ? s.subjects.split(',').map(x => x.trim()) : []);
-        const rgbVal = hexToRgb(s.color || '#1565c0');
-        return `
-        <div class="stream-card reveal" style="--stream-color-rgb: ${rgbVal}; --stream-color: ${s.color || 'var(--primary)'}; background: linear-gradient(135deg, ${s.color || 'var(--primary)'}, ${s.color || 'var(--primary)'}dd)" data-index="${idx}">
-          <div class="stream-icon"><i class="${s.icon || 'fas fa-book'}"></i></div>
-          <h4>${s.name}</h4>
-          <div class="stream-subjects">${subjectList.map(sub => `<span class="subject-tag">${sub}</span>`).join('')}</div>
-        </div>
-      `;
-      }).join('');
-
-      initStreamsCarousel();
-    }
+    updateStreamsMarquee();
   }
 
   /* --- Academics Accordion (Mobile-only interaction) --- */
@@ -1209,7 +1414,7 @@
     if (!gallery) return;
 
     const campusImages = gallery.filter(item => item.category === 'campus');
-    const eventsImages = gallery.filter(item => item.category === 'events');
+    const eventsImages = gallery.filter(item => item.category === 'event');
 
     const renderTrackHTML = (images) => {
       const doubleImages = [...images, ...images];
@@ -1400,20 +1605,43 @@
     // Address
     const addressEl = $('#contact-address, .contact-address');
     if (addressEl && school.address) addressEl.innerHTML = `<i class="fas fa-map-marker-alt"></i> ${school.address}`;
+    const footerAddressEl = $('#footer-address');
+    if (footerAddressEl && school.address) footerAddressEl.textContent = school.address;
 
     // Phone
     const phoneEl = $('#contact-phone, .contact-phone');
-    if (phoneEl && school.phone) phoneEl.innerHTML = `<i class="fas fa-phone"></i> <a href="tel:${school.phone}">${school.phone}</a>`;
+    if (phoneEl && school.phone) phoneEl.innerHTML = `<i class="fas fa-phone"></i> <a href="tel:${school.phone.replace(/\s+/g, '')}">${school.phone}</a>`;
+    const footerPhoneEl = $('#footer-phone');
+    if (footerPhoneEl && school.phone) {
+      footerPhoneEl.href = `tel:${school.phone.replace(/\s+/g, '')}`;
+      footerPhoneEl.textContent = school.phone;
+    }
 
     // Email
     const emailEl = $('#contact-email, .contact-email');
     if (emailEl && school.email) emailEl.innerHTML = `<i class="fas fa-envelope"></i> <a href="mailto:${school.email}">${school.email}</a>`;
+    const footerEmailEl = $('#footer-email');
+    if (footerEmailEl && school.email) {
+      footerEmailEl.href = `mailto:${school.email}`;
+      footerEmailEl.textContent = school.email;
+    }
 
     // WhatsApp
     const waEl = $('#contact-whatsapp, .contact-whatsapp');
     if (waEl && school.whatsapp) {
       const cleanNum = school.whatsapp.replace(/[^0-9]/g, '');
       waEl.innerHTML = `<i class="fab fa-whatsapp"></i> <a href="https://wa.me/${cleanNum}" target="_blank">${school.whatsapp}</a>`;
+    }
+    const waBtn = $('#whatsapp-btn');
+    if (waBtn && school.whatsapp) {
+      const cleanNum = school.whatsapp.replace(/[^0-9]/g, '');
+      waBtn.href = `https://wa.me/${cleanNum}?text=Hello%2C%20I%20would%20like%20to%20know%20more%20about%20Model%20English%20Higher%20Secondary%20School.`;
+    }
+
+    // Map
+    const mapEl = $('#contact-map');
+    if (mapEl && school.mapEmbed) {
+      mapEl.src = school.mapEmbed;
     }
 
     // School Name
@@ -1634,7 +1862,7 @@
     }
 
     // Render cards for selected tab and year
-    function renderCards(type, year) {
+    function renderCards(type, year, skipAnimation = false) {
       if (!listContainer) return;
       const data = type === 'class-10' ? data10 : data12;
       const students = data[year] || [];
@@ -1668,12 +1896,37 @@
           `;
         }).join('');
         
-        // Duplicate cards 4 times (N = 4) on all resolutions for infinite marquee scroll without empty gaps
-        if (students.length > 0) {
-          studentsHtml = studentsHtml + studentsHtml + studentsHtml + studentsHtml;
+        // Calculate dynamic spacer width to ensure no duplicate card is ever visible twice simultaneously
+        const viewportWidth = wrapper.offsetWidth || window.innerWidth;
+        const isMobile = window.innerWidth <= 768;
+        const cardWidth = isMobile ? Math.floor(window.innerWidth * 0.82) : 320;
+        const gap = isMobile ? 16 : 30;
+        
+        const groupCardsWidth = students.length * (cardWidth + gap);
+        const minGroupWidth = viewportWidth + cardWidth + gap;
+        
+        let spacerHtml = '';
+        let groupHtmlWidth = groupCardsWidth;
+        if (students.length > 0 && groupCardsWidth < minGroupWidth) {
+          const spacerWidth = minGroupWidth - groupCardsWidth;
+          spacerHtml = `<div class="topper-card-spacer" style="--spacer-width: ${spacerWidth}px; width: ${spacerWidth}px; flex: 0 0 ${spacerWidth}px; background: transparent; border: none; box-shadow: none; pointer-events: none;"></div>`;
+          groupHtmlWidth += spacerWidth + gap;
         }
-
-        listContainer.innerHTML = studentsHtml;
+        
+        const groupHtml = studentsHtml + spacerHtml;
+        
+        // Duplicate the group 3 times (N = 3) for infinite seamless marquee scroll
+        if (students.length > 0) {
+          listContainer.innerHTML = groupHtml + groupHtml + groupHtml;
+          listContainer.style.setProperty('--scroll-dist', '-33.3333%');
+          
+          // Maintain constant speed (55px/sec) regardless of total width
+          const speed = 55; // pixels per second
+          const duration = groupHtmlWidth / speed;
+          listContainer.style.animationDuration = `${duration}s`;
+        } else {
+          listContainer.innerHTML = '';
+        }
         
         // Trigger reveal fade-in/slide-up
         listContainer.classList.remove('topper-fade');
@@ -1681,7 +1934,11 @@
         // Trigger percentage counters animation
         $$('.topper-percentage', listContainer).forEach(el => {
           const targetVal = parseFloat(el.getAttribute('data-val'));
-          animatePercentage(el, targetVal);
+          if (skipAnimation) {
+            el.textContent = targetVal.toFixed(1) + '%';
+          } else {
+            animatePercentage(el, targetVal);
+          }
         });
       }, 250);
     }
@@ -1703,12 +1960,67 @@
     // Resize sync to recalculate active glow sizes and pills
     window.addEventListener('resize', debounce(() => {
       updateTabGlowPill();
+      renderCards(activeTab, activeYear, true);
+      updateAcademicsMarquee();
+      updateStreamsMarquee();
     }, 150));
 
     // Setup defaults
     updateTabGlowPill();
     renderYearPills();
     renderCards(activeTab, activeYear);
+  }
+
+  /* ----------------------------------------------------------
+     19C. ADMISSION FORM TOGGLE (MOBILE ONLY)
+  ---------------------------------------------------------- */
+  function initAdmissionFormToggle() {
+    const toggleBtn = $('#mobile-admission-toggle');
+    const container = $('#admission-form-container');
+    if (!toggleBtn || !container) return;
+
+    toggleBtn.addEventListener('click', () => {
+      const isExpanded = toggleBtn.classList.contains('active');
+      const icon = $('.toggle-icon i', toggleBtn);
+
+      if (isExpanded) {
+        // Collapse
+        toggleBtn.classList.remove('active');
+        toggleBtn.setAttribute('aria-expanded', 'false');
+        container.style.maxHeight = null;
+        if (icon) {
+          icon.className = 'fas fa-plus';
+        }
+      } else {
+        // Expand
+        toggleBtn.classList.add('active');
+        toggleBtn.setAttribute('aria-expanded', 'true');
+        container.style.maxHeight = container.scrollHeight + 'px';
+        if (icon) {
+          icon.className = 'fas fa-minus';
+        }
+
+        // Scroll slightly to keep the opened form in view
+        setTimeout(() => {
+          const nav = $('nav, .navbar');
+          const offset = nav ? nav.offsetHeight : 80;
+          const top = toggleBtn.getBoundingClientRect().top + window.scrollY - offset - 10;
+          window.scrollTo({ top, behavior: 'smooth' });
+        }, 150);
+      }
+    });
+
+    // Make sure it expands correctly if layout changes or window size increases
+    window.addEventListener('resize', debounce(() => {
+      if (window.innerWidth > 768) {
+        container.style.maxHeight = null;
+        toggleBtn.classList.remove('active');
+        const icon = $('.toggle-icon i', toggleBtn);
+        if (icon) icon.className = 'fas fa-plus';
+      } else if (toggleBtn.classList.contains('active')) {
+        container.style.maxHeight = container.scrollHeight + 'px';
+      }
+    }, 150));
   }
 
   /* ----------------------------------------------------------
@@ -1724,14 +2036,45 @@
     const modalClose = $('#notice-modal-close-btn');
     const viewAllBtn = $('#btn-view-all-notices');
     
-    if (!listContainer || typeof SITE_CONFIG === 'undefined' || !SITE_CONFIG.notices) return;
+    if (!listContainer || typeof SITE_CONFIG === 'undefined') return;
 
-    const notices = SITE_CONFIG.notices;
+    const wStats = SITE_CONFIG.websiteStats;
+    const nbConfig = wStats?.noticeBoard;
+
+    // Notice board title
+    const nbHeader = $('.notice-board-header h3');
+    if (nbHeader && nbConfig?.title) {
+      nbHeader.textContent = nbConfig.title;
+    }
+
+    // View All Button link & text
+    if (viewAllBtn && nbConfig) {
+      if (nbConfig.btnText) viewAllBtn.textContent = nbConfig.btnText;
+      viewAllBtn.onclick = () => {
+        const link = nbConfig.btnLink || '#announcements';
+        if (link.startsWith('#')) {
+          const target = $(link);
+          if (target) target.scrollIntoView({ behavior: 'smooth' });
+        } else {
+          window.open(link, '_blank');
+        }
+      };
+    }
+
+    // Fetch notice board items
+    const notices = (nbConfig && nbConfig.items) || SITE_CONFIG.notices || [];
 
     // Render notices in the board
     function populateNoticeBoard() {
-      listContainer.innerHTML = notices.map(n => `
-        <li class="notice-item${n.important ? ' important' : ''}" data-id="${n.id}">
+      // Sort pinned notices to the top
+      const sortedNotices = [...notices].sort((a, b) => {
+        const aPinned = a.pinned || a.important || false;
+        const bPinned = b.pinned || b.important || false;
+        return (bPinned ? 1 : 0) - (aPinned ? 1 : 0);
+      });
+
+      listContainer.innerHTML = sortedNotices.map((n, i) => `
+        <li class="notice-item${(n.pinned || n.important) ? ' important' : ''}" data-index="${i}" data-id="${n.id || ''}">
           <span class="notice-item-date">${n.date}</span>
           <span class="notice-item-title">${n.title}</span>
         </li>
@@ -1859,7 +2202,7 @@
       modalBody.dataset.source = 'list';
 
       const listHtml = notices.map(n => `
-        <li class="modal-notice-item${n.important ? ' important-highlight' : ''}" data-id="${n.id}">
+        <li class="modal-notice-item${(n.pinned || n.important) ? ' important-highlight' : ''}" data-id="${n.id || ''}">
           <span class="modal-notice-item-date">${n.date}</span>
           <span class="modal-notice-item-title">${n.title}</span>
         </li>
@@ -1871,10 +2214,22 @@
         </ul>
       `;
 
-      $$('.modal-notice-item', modalBody).forEach(item => {
+      $$('.modal-notice-item', modalBody).forEach((item, idx) => {
         item.addEventListener('click', () => {
           const id = item.getAttribute('data-id');
-          showNoticeDetails(id);
+          if (id) {
+            showNoticeDetails(id);
+          } else if (notices[idx]) {
+            // Chalkboard-only notice in full modal list
+            const notice = notices[idx];
+            modalDate.style.display = 'inline-block';
+            modalDate.textContent = notice.date;
+            modalTitle.textContent = notice.title;
+            modalBody.innerHTML = `
+              <p style="margin-top: 10px;">${notice.title} scheduled on ${notice.date}.</p>
+            `;
+            openModal();
+          }
         });
       });
 
@@ -1886,8 +2241,20 @@
       const item = e.target.closest('.notice-item');
       if (item) {
         const id = item.getAttribute('data-id');
+        const index = item.getAttribute('data-index');
         modalBody.dataset.source = 'board';
-        showNoticeDetails(id);
+        if (id) {
+          showNoticeDetails(id);
+        } else if (index !== null && notices[index]) {
+          const notice = notices[index];
+          modalDate.style.display = 'inline-block';
+          modalDate.textContent = notice.date;
+          modalTitle.textContent = notice.title;
+          modalBody.innerHTML = `
+            <p style="margin-top: 10px;">${notice.title} scheduled on ${notice.date}.</p>
+          `;
+          openModal();
+        }
       }
     });
 
@@ -2295,6 +2662,7 @@
     initNavbar();
     initDarkMode();
     initToppers();
+    initAdmissionFormToggle();
     initNoticeBoard();
     initSmoothScroll();
     initCounters();

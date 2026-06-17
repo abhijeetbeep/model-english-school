@@ -655,65 +655,79 @@
 
                 <!-- Admission Form -->
                 <div class="admission-form-wrapper reveal">
-                    <div class="form-card">
-                        <h3><i class="fas fa-edit"></i> Admission Inquiry Form</h3>
-                        <form class="admission-form" id="admission-form">
-                            <div class="form-row">
-                                <div class="form-group">
-                                    <input type="text" id="adm-student-name" required placeholder=" ">
-                                    <label for="adm-student-name">Student Name *</label>
-                                </div>
-                                <div class="form-group">
-                                    <input type="text" id="adm-parent-name" required placeholder=" ">
-                                    <label for="adm-parent-name">Parent/Guardian Name *</label>
-                                </div>
+                    <!-- Collapsible Trigger Card for Mobile Only -->
+                    <button class="mobile-admission-toggle" id="mobile-admission-toggle" aria-expanded="false">
+                        <div class="toggle-title-area">
+                            <i class="fas fa-edit"></i>
+                            <div class="toggle-text-wrapper">
+                                <h3>Admission Inquiry Form</h3>
+                                <span class="toggle-subtitle">Tap to Open</span>
                             </div>
-                            <div class="form-row">
-                                <div class="form-group">
-                                    <input type="email" id="adm-email" required placeholder=" ">
-                                    <label for="adm-email">Email Address *</label>
+                        </div>
+                        <div class="toggle-icon"><i class="fas fa-plus"></i></div>
+                    </button>
+
+                    <div class="admission-form-container" id="admission-form-container">
+                        <div class="form-card">
+                            <h3><i class="fas fa-edit"></i> Admission Inquiry Form</h3>
+                            <form class="admission-form" id="admission-form">
+                                <div class="form-row">
+                                    <div class="form-group">
+                                        <input type="text" id="adm-student-name" required placeholder=" ">
+                                        <label for="adm-student-name">Student Name *</label>
+                                    </div>
+                                    <div class="form-group">
+                                        <input type="text" id="adm-parent-name" required placeholder=" ">
+                                        <label for="adm-parent-name">Parent/Guardian Name *</label>
+                                    </div>
+                                </div>
+                                <div class="form-row">
+                                    <div class="form-group">
+                                        <input type="email" id="adm-email" required placeholder=" ">
+                                        <label for="adm-email">Email Address *</label>
+                                    </div>
+                                    <div class="form-group">
+                                        <input type="tel" id="adm-phone" required placeholder=" ">
+                                        <label for="adm-phone">Phone Number *</label>
+                                    </div>
+                                </div>
+                                <div class="form-row">
+                                    <div class="form-group">
+                                        <select id="adm-class" required>
+                                            <option value="" disabled selected>Select Class *</option>
+                                            <option value="1">Class 1</option>
+                                            <option value="2">Class 2</option>
+                                            <option value="3">Class 3</option>
+                                            <option value="4">Class 4</option>
+                                            <option value="5">Class 5</option>
+                                            <option value="6">Class 6</option>
+                                            <option value="7">Class 7</option>
+                                            <option value="8">Class 8</option>
+                                            <option value="9">Class 9</option>
+                                            <option value="10">Class 10</option>
+                                            <option value="11">Class 11</option>
+                                            <option value="12">Class 12</option>
+                                        </select>
+                                    </div>
+                                    <div class="form-group">
+                                        <select id="adm-stream">
+                                            <option value="" disabled selected>Select Stream (for 11-12)</option>
+                                            <option value="science">Science</option>
+                                            <option value="commerce">Commerce</option>
+                                            <option value="arts">Arts</option>
+                                        </select>
+                                    </div>
                                 </div>
                                 <div class="form-group">
-                                    <input type="tel" id="adm-phone" required placeholder=" ">
-                                    <label for="adm-phone">Phone Number *</label>
+                                    <textarea id="adm-message" rows="4" placeholder=" "></textarea>
+                                    <label for="adm-message">Additional Message</label>
                                 </div>
-                            </div>
-                            <div class="form-row">
-                                <div class="form-group">
-                                    <select id="adm-class" required>
-                                        <option value="" disabled selected>Select Class *</option>
-                                        <option value="1">Class 1</option>
-                                        <option value="2">Class 2</option>
-                                        <option value="3">Class 3</option>
-                                        <option value="4">Class 4</option>
-                                        <option value="5">Class 5</option>
-                                        <option value="6">Class 6</option>
-                                        <option value="7">Class 7</option>
-                                        <option value="8">Class 8</option>
-                                        <option value="9">Class 9</option>
-                                        <option value="10">Class 10</option>
-                                        <option value="11">Class 11</option>
-                                        <option value="12">Class 12</option>
-                                    </select>
-                                </div>
-                                <div class="form-group">
-                                    <select id="adm-stream">
-                                        <option value="" disabled selected>Select Stream (for 11-12)</option>
-                                        <option value="science">Science</option>
-                                        <option value="commerce">Commerce</option>
-                                        <option value="arts">Arts</option>
-                                    </select>
-                                </div>
-                            </div>
-                            <div class="form-group">
-                                <textarea id="adm-message" rows="4" placeholder=" "></textarea>
-                                <label for="adm-message">Additional Message</label>
-                            </div>
-                            <button type="submit" class="btn btn-primary btn-full">
-                                <i class="fas fa-paper-plane"></i>
-                                <span>Submit Inquiry</span>
-                            </button>
-                        </form>
+                                <button type="submit" class="btn btn-primary btn-full">
+                                    <i class="fas fa-paper-plane"></i>
+                                    <span>Submit Inquiry</span>
+                                </button>
+                            </form>
+                        </div>
                     </div>
                 </div>
             </div>
@@ -810,8 +824,7 @@
                         <div class="contact-icon"><i class="fas fa-map-marker-alt"></i></div>
                         <div class="contact-details">
                             <h4>Our Address</h4>
-                            <p id="contact-address">Krishna Vihar Colony , Chopna Main Road, Betul, Madhya Pradesh,
-                                460440</p>
+                            <p id="contact-address">Krishna Vihar Colony, Chopna Main Road, Betul, Madhya Pradesh - 460440, India</p>
                         </div>
                     </div>
                     <div class="contact-card">
@@ -825,8 +838,7 @@
                         <div class="contact-icon"><i class="fas fa-envelope"></i></div>
                         <div class="contact-details">
                             <h4>Email Address</h4>
-                            <p><a href="theabhijeetsarkar@gmail.com" id="contact-email">theabhijeetsarkar@gmail.com</a>
-                            </p>
+                            <p><a href="mailto:abhiztsarkar@gmail.com" id="contact-email">abhiztsarkar@gmail.com</a></p>
                         </div>
                     </div>
                     <div class="contact-card">
@@ -840,7 +852,7 @@
                     <!-- Map -->
                     <div class="contact-map-wrapper">
                         <iframe id="contact-map"
-                            src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3666.123!2d77.4126!3d23.2599!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x0%3A0x0!2zMjPCsDE1JzM1LjYiTiA3N8KwMjQnNDUuNCJF!5e0!3m2!1sen!2sin!4v1234567890"
+                            src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3693.2056757412834!2d78.04735409999999!3d22.232273799999998!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x397e032f0b7525c5%3A0x8972f0ed1a6ce370!2sKrishna%20colony!5e0!3m2!1sen!2sin!4v1781302664205!5m2!1sen!2sin"
                             width="100%" height="300" style="border:0;" allowfullscreen="" loading="lazy"
                             referrerpolicy="no-referrer-when-downgrade" title="School Location"></iframe>
                     </div>
@@ -938,8 +950,7 @@
                     <ul class="footer-contact">
                         <li>
                             <i class="fas fa-map-marker-alt"></i>
-                            <span id="footer-address">Krishna Vihar Colony , Chopna Main Road, Betul, Madhya Pradesh,
-                                460440</span>
+                            <span id="footer-address">Krishna Vihar Colony, Chopna Main Road, Betul, Madhya Pradesh - 460440, India</span>
                         </li>
                         <li>
                             <i class="fas fa-phone-alt"></i>
@@ -947,8 +958,8 @@
                         </li>
                         <li>
                             <i class="fas fa-envelope"></i>
-                            <a href="mailto:theabhijeetsarkar@gmail.com"
-                                id="footer-email">theabhijeetsarkar@gmail.com</a>
+                            <a href="mailto:abhiztsarkar@gmail.com"
+                                id="footer-email">abhiztsarkar@gmail.com</a>
                         </li>
                     </ul>
                     <div class="footer-newsletter">
